@@ -183,6 +183,28 @@ PBI — остаётся только **Connect** и пароль.
 
 ---
 
+## Проверка обновления моделей
+
+`scripts/pbi_refresh_watch.py` раз в час (cron в :25, ставит `deploy/install_refresh_watch_cron.sh`) проверяет каждую модель, которую видит учётка Power BI из `.env`:
+
+1. расписание обновления включено;
+2. последнее завершённое обновление прошло успешно;
+3. это обновление не старше 28 часов.
+
+Результат уходит в push-монитор Uptime Kuma на `status.hemonc.ru`, а оттуда при смене статуса — в Telegram-чат «Hemonc DWH Alerts». Адрес монитора задаётся ключом `KUMA_PUSH_URL_PBI_<ИМЯ_МОДЕЛИ>` в `.env`: «KPI team_embed» → `KUMA_PUSH_URL_PBI_KPI_TEAM_EMBED`. Модель без ключа только пишется в лог `var/refresh_watch.log`.
+
+Новая модель встаёт на мониторинг так:
+
+1. Учётку добавляют в рабочую область модели.
+2. В Kuma заводят push-монитор.
+3. В `.env` дописывают ключ.
+
+Проверка без отправки:
+
+```bash
+./venv/bin/python scripts/pbi_refresh_watch.py --dry-run
+```
+
 ## Разработчикам
 
 Как устроен сервис: [`references/ARCHITECTURE.md`](references/ARCHITECTURE.md).  
